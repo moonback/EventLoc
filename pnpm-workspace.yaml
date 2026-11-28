@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+
+onlyBuiltDependencies:
+  - prisma
+  - "@prisma/client"
+  - "@prisma/engines"
+  - "@nestjs/core"
+  - esbuild
+  - sharp
+  - "@tailwindcss/oxide"
+  - unrs-resolver
