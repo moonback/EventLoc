@@ -15,6 +15,21 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data;
 }
 
+/** Envoie une photo d'annonce ; renvoie son URL publique. */
+export async function uploadImage(file: File): Promise<string> {
+  const body = new FormData();
+  body.append('file', file);
+  const res = await fetch(`${API_URL}/renter/uploads`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${localStorage.getItem('token')}` },
+    body,
+  });
+  const data = await res.json().catch(() => null);
+  if (res.status === 413) throw new Error('Image trop lourde (5 Mo maximum)');
+  if (!res.ok) throw new Error(data?.message ?? `Erreur ${res.status}`);
+  return data.url;
+}
+
 /** Charge une ressource ; `reload()` la relit après une action. */
 export function useApi<T = any>(path: string | null) {
   const [data, setData] = useState<T>();

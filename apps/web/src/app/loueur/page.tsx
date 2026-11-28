@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Badge, ErrorText, Stat, Tabs } from '@/components/ui';
-import { BOOKING_STATUS, QUOTE_STATUS, api, dateFr, euros, useAction, useApi } from '@/lib/api';
+import { BOOKING_STATUS, QUOTE_STATUS, api, dateFr, euros, uploadImage, useAction, useApi } from '@/lib/api';
 import { RequireAuth } from '@/lib/auth';
 
 type Tab = 'dashboard' | 'shop' | 'products' | 'bookings' | 'quotes';
@@ -76,7 +76,9 @@ function ProductForm({ product, city, onDone }: { product?: Product; city: strin
     installation: product ? toEuros(product.installationPriceCents) : '0',
   });
   const action = useAction(onDone);
-  const set = (k: keyof typeof f, v: string | number | boolean) => setF({ ...f, [k]: v });
+  const upload = useAction();
+  // Forme fonctionnelle : l'upload se termine après d'autres saisies, il ne doit pas les écraser.
+  const set = (k: keyof typeof f, v: string | number | boolean) => setF((prev) => ({ ...prev, [k]: v }));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const body = {
@@ -124,8 +126,27 @@ function ProductForm({ product, city, onDone }: { product?: Product; city: strin
         <input id="p-stock" type="number" min={1} className="input" value={f.stock} onChange={(e) => set('stock', e.target.value)} required />
       </div>
       <div className="md:col-span-2">
-        <label className="label" htmlFor="p-img">URL de la photo (facultatif)</label>
-        <input id="p-img" type="url" className="input" placeholder="https://…" value={f.imageUrl} onChange={(e) => set('imageUrl', e.target.value)} />
+        <label className="label" htmlFor="p-img">Photo (JPEG, PNG ou WebP, 5 Mo max.)</label>
+        <div className="flex items-center gap-4">
+          {f.imageUrl ? (
+            <img src={f.imageUrl} alt="Aperçu de la photo" className="h-20 w-28 rounded-lg object-cover" />
+          ) : (
+            <div className="flex h-20 w-28 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400">Aucune photo</div>
+          )}
+          <div className="space-y-1">
+            <input id="p-img" type="file" accept="image/jpeg,image/png,image/webp" disabled={upload.busy}
+              className="text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) upload.run(async () => set('imageUrl', await uploadImage(file)));
+              }} />
+            {upload.busy && <p className="text-xs text-slate-500">Envoi en cours…</p>}
+            {f.imageUrl && (
+              <button type="button" className="block cursor-pointer text-xs text-red-700 hover:underline" onClick={() => set('imageUrl', '')}>Retirer la photo</button>
+            )}
+          </div>
+        </div>
+        <ErrorText error={upload.error} />
       </div>
       <label className="flex items-center gap-2 text-sm md:col-span-2">
         <input type="checkbox" checked={f.deliveryAvailable} onChange={(e) => set('deliveryAvailable', e.target.checked)} />
@@ -144,7 +165,7 @@ function ProductForm({ product, city, onDone }: { product?: Product; city: strin
         </>
       )}
       <div className="flex gap-2 md:col-span-2">
-        <button className="btn-primary" disabled={action.busy}>{product ? 'Enregistrer' : 'Publier l’annonce'}</button>
+        <button className="btn-primary" disabled={action.busy || upload.busy}>{product ? 'Enregistrer' : 'Publier l’annonce'}</button>
         <button type="button" className="btn-outline" onClick={onDone}>Annuler</button>
       </div>
       <div className="md:col-span-2"><ErrorText error={action.error} /></div>

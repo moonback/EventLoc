@@ -11,6 +11,7 @@ import { MessagesController } from './messages.controller';
 import { PaymentsController, PaymentsService } from './payments';
 import { PrismaService } from './prisma.service';
 import { RenterController } from './renter.controller';
+import { UploadController } from './upload';
 
 if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET manquant (voir apps/api/.env.example)');
 
@@ -24,6 +25,7 @@ if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET manquant (voir apps/api
     MessagesController,
     AdminController,
     PaymentsController,
+    UploadController,
   ],
   providers: [PrismaService, MarketService, PaymentsService, { provide: APP_GUARD, useClass: AuthGuard }],
 })

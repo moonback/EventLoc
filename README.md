@@ -103,17 +103,37 @@ Puis :
 pnpm --filter api exec prisma migrate deploy
 ```
 
+## Photos des annonces — Supabase Storage
+
+Le loueur choisit une photo (JPEG, PNG ou WebP, 5 Mo max.) dans le formulaire d'annonce. L'API (`POST /renter/uploads`,
+réservé aux loueurs) vérifie le type réel du fichier à partir de ses octets, puis :
+
+- **avec Supabase** : l'envoie dans le bucket et renvoie son URL publique ;
+- **sans Supabase** (développement) : l'enregistre dans `apps/api/uploads` et la sert sous `http://localhost:4000/uploads/…`.
+
+Pour activer Supabase Storage :
+
+1. Dans le tableau de bord Supabase → *Storage* → *New bucket* : nom `eventloc`, cocher **Public bucket**.
+2. Dans `apps/api/.env` :
+   - `SUPABASE_URL` = URL du projet (`https://<projet>.supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY` = clé *service_role* (ou clé secrète `sb_secret_…`) — **côté serveur uniquement**
+   - `SUPABASE_BUCKET` = `eventloc` (facultatif)
+3. Redémarrer l'API.
+
+Les photos déjà envoyées en local ne sont pas migrées vers Supabase.
+
 ## Tests
 
 ```powershell
 pnpm test
 ```
 
-Teste la logique pure de prix, durée, chevauchement, stock et commission (`apps/api/test/pricing.test.ts`).
+Teste la logique pure de prix, durée, chevauchement, stock et commission (`apps/api/test/pricing.test.ts`)
+et la détection du type d'image des photos (`apps/api/test/image.test.ts`).
 
 ## Non inclus (prochaines étapes)
 
-- Upload de photos (aujourd'hui : URL d'image ; prévu : Supabase Storage).
+- Plusieurs photos par annonce, redimensionnement, suppression des photos remplacées dans le bucket.
 - Notifications e-mail, messagerie temps réel (rafraîchissement toutes les 5 s), pagination du catalogue.
 - Remboursements Stripe lors d'une annulation après paiement.
 - Multilingue, applications mobiles (phase 2).

@@ -3,5 +3,6 @@ dist
 .next
 .turbo
 .env
+apps/api/uploads
 *.log
 next-env.d.ts

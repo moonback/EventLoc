@@ -5,7 +5,7 @@
     "dev": "nest start --watch",
     "build": "prisma generate && nest build",
     "start": "node dist/main.js",
-    "test": "node --test test/pricing.test.ts",
+    "test": "node --test test/pricing.test.ts test/image.test.ts",
     "seed": "node prisma/seed.mjs"
   },
   "dependencies": {
